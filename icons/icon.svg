@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Background circle -->
+  <circle cx="256" cy="256" r="256" fill="#0d9488"/>
+  
+  -- Inner white circle
+  <circle cx="256" cy="256" r="200" fill="white"/>
+  
+  -- Hexagon/diamond shape representing medication
+  <path d="M256 100 L380 164 L380 292 L256 356 L132 292 L132 164 Z" fill="#0d9488"/>
+  
+  -- Inner accent
+  <path d="M256 130 L350 180 L350 284 L256 334 L162 284 L162 180 Z" fill="#14b8a6"/>
+  
+  -- Pulse/heart line representing health
+  <path d="M256 180 Q280 180 290 200 Q300 220 280 240 Q260 260 256 280 Q252 260 232 240 Q212 220 222 200 Q232 180 256 180" fill="none" stroke="white" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+  
+  -- Small dot for injection
+  <circle cx="256" cy="256" r="16" fill="white" opacity="0.3"/>
+  <circle cx="256" cy="256" r="8" fill="#0d9488"/>
+</svg>
