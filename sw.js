@@ -117,8 +117,8 @@ self.addEventListener('push', (event) => {
   const data = event.data.json();
   const options = {
     body: data.body || 'Hora da sua dose!',
-    icon: '/icons/icon-192.png',
-    badge: '/icons/icon-72.png',
+    icon: './icons/icon-192.png',
+    badge: './icons/icon-72.png',
     vibrate: [200, 100, 200],
     tag: 'dose-reminder',
     requireInteraction: true,
@@ -149,7 +149,7 @@ self.addEventListener('notificationclick', (event) => {
     setTimeout(() => {
       self.registration.showNotification('GLP-1 Brasil', {
         body: 'Lembrete: hora da dose (adiado 1h)',
-        icon: '/icons/icon-192.png',
+        icon: './icons/icon-192.png',
         tag: 'dose-reminder-snooze'
       });
     }, 60 * 60 * 1000);

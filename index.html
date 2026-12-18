@@ -16,7 +16,7 @@
       --teal:#0d9488; --teal-dark:#0f766e; --teal-light:#14b8a6;
       --teal-bg:#f0fdfa; --teal-border:#99f6e4;
       --red:#dc2626; --red-bg:#fef2f2; --amber:#f59e0b; --amber-bg:#fffbeb;
-      --green:#16a34a; --green-bg:#f0fdf4; --blue:#2563eb; --blue-bg:#eff6ff;
+      --green:#16a34a; --green-bg:#f0fdf4; --green-dark:#15803d; --blue:#2563eb; --blue-bg:#eff6ff;
       --gray-50:#f9fafb; --gray-100:#f3f4f6; --gray-200:#e5e7eb; --gray-300:#d1d5db;
       --gray-400:#9ca3af; --gray-500:#6b7280; --gray-600:#4b5563; --gray-700:#374151;
       --gray-800:#1f2937; --gray-900:#111827;
@@ -32,7 +32,7 @@
         --gray-400:#9ca3af; --gray-500:#d1d5db; --gray-600:#e5e7eb; --gray-700:#f3f4f6;
         --gray-800:#f9fafb; --gray-900:#fff; --white:#111827;
         --teal-bg:#064e4b; --teal-border:#0d9488; --red-bg:#7f1d1d; --amber-bg:#78350f;
-        --green-bg:#064e3b; --blue-bg:#1e3a5f; --shadow-sm:0 1px 2px rgba(0,0,0,.3);
+        --green-bg:#064e3b; --green-dark:#22c55e; --blue-bg:#1e3a5f; --shadow-sm:0 1px 2px rgba(0,0,0,.3);
         --shadow:0 4px 6px -1px rgba(0,0,0,.4),0 2px 4px -2px rgba(0,0,0,.3);
         --shadow-lg:0 10px 15px -3px rgba(0,0,0,.4),0 4px 6px -4px rgba(0,0,0,.3);
       }
@@ -166,6 +166,10 @@
     .cal-day.dose.can-increase{background:var(--green);color:var(--white);box-shadow:0 0 0 2px rgba(22,163,74,.2)}
     .cal-day.past{color:var(--gray-400)}
     .cal-day.dose.today,.cal-day.dose.can-increase.today{outline-color:var(--gray-900)}
+    .cal-day.applied{background:var(--green-bg)!important;border:2px solid var(--green)!important;color:var(--green-dark)!important}
+    .cal-day.dose.applied{background:var(--green)!important}
+    .cal-day .dose-check{position:absolute;bottom:2px;right:2px;stroke:var(--white);flex-shrink:0}
+    .cal-day.applied .dose-check,.cal-day.dose.applied .dose-check{stroke:var(--white)}
     .cal-day-header{font-weight:600;color:var(--gray-500);font-size:.7rem;text-transform:uppercase;padding:4px 0}
 
     .body-map{display:flex;flex-direction:column;gap:12px;align-items:center}
@@ -313,7 +317,7 @@
         </div>
         <div class="card">
           <h3 class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Kit Emergência (sempre tenha em casa)</h3>
-                    <p style="margin-top:8px;font-size:.8rem;color:var(--gray-500)">Toque no que voc? j? tem em casa (fica salvo). <span id="emergencyKitCount" style="font-weight:600;color:var(--teal)"></span></p>
+                    <p style="margin-top:8px;font-size:.8rem;color:var(--gray-500)">Toque no que você já tem em casa (fica salvo). <span id="emergencyKitCount" style="font-weight:600;color:var(--teal)"></span></p>
           <div class="chips" style="margin-top:8px" id="emergencyKitChips">
             <button type="button" class="chip" data-kit="gengibre" aria-pressed="false">Gengibre (raiz ou chá)</button>
             <button type="button" class="chip" data-kit="limao" aria-pressed="false">Limão</button>
@@ -400,6 +404,7 @@
               <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:.8rem">
                 <span style="display:flex;align-items:center;gap:6px"><span style="width:16px;height:16px;background:var(--teal);border-radius:4px"></span> Dia da dose</span>
                 <span style="display:flex;align-items:center;gap:6px"><span style="width:16px;height:16px;background:var(--green);border-radius:4px"></span> Pode subir dose</span>
+                <span style="display:flex;align-items:center;gap:6px"><span style="width:16px;height:16px;background:var(--green);border-radius:4px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span> Dose aplicada</span>
                 <span style="display:flex;align-items:center;gap:6px"><span style="width:16px;height:16px;background:var(--gray-200);border-radius:4px"></span> Dia normal</span>
                 <span style="display:flex;align-items:center;gap:6px"><span style="width:16px;height:16px;background:var(--teal-bg);border:1px solid var(--teal-border);border-radius:4px"></span> Hoje</span>
               </div>
@@ -464,6 +469,9 @@
           <div class="form-group"><label class="form-label">Como está seu apetite hoje?</label><div class="chips" id="appetiteChips" role="radiogroup" aria-label="Nível de apetite"><button class="chip" data-value="normal" role="radio" aria-checked="false">🍽 Normal</button><button class="chip" data-value="reduzido" role="radio" aria-checked="false">🥗 Reduzido</button><button class="chip" data-value="muito-baixo" role="radio" aria-checked="false">😶 Quase nenhum</button><button class="chip" data-value="aumentado" role="radio" aria-checked="false">🍔 Aumentado (rebote)</button></div></div>
           <div class="form-group"><label class="form-label">Sintomas hoje (pode marcar vários)</label><div class="chips" id="symptomChips" role="group" aria-label="Sintomas do dia"></div></div>
           <div class="form-group"><label class="form-label" for="diarioProteina">Bateu a meta de proteína?</label><div class="chips" id="proteinMetChips" role="radiogroup" aria-label="Meta de proteína atingida"><button class="chip" data-value="sim" role="radio" aria-checked="false">✅ Sim</button><button class="chip" data-value="parcial" role="radio" aria-checked="false">⚠️ Parcial</button><button class="chip" data-value="nao" role="radio" aria-checked="false">❌ Não</button></div></div>
+          <div class="form-group"><label class="form-label">Evacuação hoje</label><div class="chips" id="bowelChips" role="radiogroup" aria-label="Evacuação"><button class="chip" data-value="normal" role="radio" aria-checked="false">💩 Normal</button><button class="chip" data-value="constipado" role="radio" aria-checked="false">🚫 Constipado</button><button class="chip" data-value="diarreia" role="radio" aria-checked="false">💧 Diarreia</button><button class="chip" data-value="nao-foi" role="radio" aria-checked="false">❌ Não foi</button></div></div>
+          <div class="form-group"><label class="form-label">Qualidade do sono</label><div class="chips" id="sleepChips" role="radiogroup" aria-label="Qualidade do sono"><button class="chip" data-value="otimo" role="radio" aria-checked="false">😴 Ótimo (7-9h)</button><button class="chip" data-value="bom" role="radio" aria-checked="false">🙂 Bom (6-7h)</button><button class="chip" data-value="ruim" role="radio" aria-checked="false">😕 Ruim (<6h)</button><button class="chip" data-value="insonia" role="radio" aria-checked="false">🌙 Insônia</button></div></div>
+          <div class="form-group"><label class="form-label">Água/beber (copos)</label><input type="number" id="diarioAgua" min="0" max="30" step="1" placeholder="Ex: 8" inputmode="numeric" style="width:80px"></div>
           <div class="form-group"><label class="form-label" for="diarioNotas">Observações livres</label><textarea id="diarioNotas" rows="3" placeholder="Ex: 'Dormi mal', 'Festa à noite', 'Comecei academia'..."></textarea></div>
           <button class="btn btn-primary btn-block btn-lg" id="btnSaveDiario">Salvar entrada do dia</button>
         </div>
@@ -556,6 +564,7 @@
           <div class="setting-item"><div class="setting-info"><span class="setting-label">Modo escuro</span><span class="setting-desc">Segue o sistema por padrão</span></div><div class="toggle" id="toggleDark" role="switch" aria-checked="false" tabindex="0"></div></div>
           <div class="setting-item"><div class="setting-info"><span class="setting-label">Notificações de dose</span><span class="setting-desc">Lembrete no dia da aplicação (requer permissão)</span></div><div class="toggle" id="toggleNotif" role="switch" aria-checked="false" tabindex="0"></div></div>
           <div class="setting-item"><div class="setting-info"><span class="setting-label">Backup automático</span><span class="setting-desc">Exporta JSON mensal para Downloads (experimental)</span></div><div class="toggle" id="toggleBackup" role="switch" aria-checked="false" tabindex="0"></div></div>
+          <div class="setting-item" style="border-bottom:none;padding-bottom:8px"><div class="setting-info"><span class="setting-label">Backup manual</span><span class="setting-desc">Exportar ou importar arquivo de backup</span></div><div style="display:flex;gap:8px"><button class="btn btn-secondary btn-sm" id="btnExportBackup">Exportar</button><button class="btn btn-ghost btn-sm" id="btnImportBackup">Importar</button></div></div>
           <div class="setting-item"><div class="setting-info"><span class="setting-label">Apagar todos os dados</span><span class="setting-desc">Irreversível. Remove tudo do navegador.</span></div><button class="btn btn-danger btn-sm" id="btnClearAll">Apagar tudo</button></div>
           <div class="setting-item" style="border:none;padding-top:24px"><div class="setting-info"><span class="setting-label">Versão</span><span class="setting-desc" id="appVersion">1.0.0</span></div><span class="badge badge-teal" id="pwaStatus">PWA Ativo</span></div>
         </div>
@@ -738,7 +747,7 @@
         document.getElementById("doseDay").value=state.doseSetup.dayOfWeek;
       }else{setupDiv.style.display="none";calendarDiv.style.display="block";
         const sum=document.getElementById("doseConfigSummary");
-        if(sum){const d=parseDateInput(state.doseSetup.start); const medName=med.nome; const doseName=med.doses[state.doseSetup.currentDoseIndex]||med.doses[0]; const dias=['Domingo','Segunda','Ter?a','Quarta','Quinta','Sexta','S?bado']; sum.textContent = medName+" ? "+doseName+" ? "+(dias[state.doseSetup.dayOfWeek]||'')+" ? in?cio "+(d?formatDateBR(d):state.doseSetup.start);} }
+        if(sum){const d=parseDateInput(state.doseSetup.start); const medName=med.nome; const doseName=med.doses[state.doseSetup.currentDoseIndex]||med.doses[0]; const dias=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado']; sum.textContent = medName+" • "+doseName+" • "+(dias[state.doseSetup.dayOfWeek]||'')+" • início "+(d?formatDateBR(d):state.doseSetup.start);} }
     }
 
     function saveDoseSetup(){
@@ -753,7 +762,7 @@
       showToast("Calendário configurado!");
     }
 
-    function renderCalendar(){
+    async function renderCalendar(){
       const med=MEDICAMENTOS[state.medico];
       const month=state.calendarMonth;
       const grid=document.getElementById("calendarGrid");
@@ -765,7 +774,7 @@
       }
       monthEl.textContent=month.toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
       const startDate=parseDateInput(state.doseSetup.start);
-      if(!startDate){grid.innerHTML='<div class="empty" style="grid-column:1/-1"><p class="empty-title">Data inicial inv?lida. Reconfigure sua dose.</p></div>';monthEl.textContent="";return;}
+      if(!startDate){grid.innerHTML='<div class="empty" style="grid-column:1/-1"><p class="empty-title">Data inicial inválida. Reconfigure sua dose.</p></div>';monthEl.textContent="";return;}
       const firstDay=startOfMonth(month);
       const lastDay=endOfMonth(month);
       const startOffset=firstDay.getDay();
@@ -799,6 +808,10 @@
         // if at target dose, do NOT auto-advance; keep accumulating so can-increase remains visible
         currentDate = nextDate;
       }
+      // Load applied doses from IndexedDB
+      const dosesAll = await dbGetAll("doses");
+      const appliedDoses = new Set(dosesAll.map(d=>d.id).filter(id=>doseDates.has(id)));
+
       let html="";
       ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"].forEach(d=>html+='<div class="cal-day-header">'+d+"</div>");
       for(let i=0;i<startOffset;i++)html+='<div class="cal-day"></div>';
@@ -810,11 +823,13 @@
         const isPast=isPastDay(currentDateIter);
         const isDose=doseDates.has(key);
         const canIncrease=canIncreaseDates.has(key);
+        const isApplied=appliedDoses.has(key);
         let classes="cal-day";
         if(isToday)classes+=" today";
         if(isPast)classes+=" past";
         if(isDose){classes+=canIncrease?" dose can-increase":" dose";}
-        html+='<div class="'+classes+'" data-date="'+key+'" tabindex="0" role="gridcell" aria-label="'+formatDateBR(currentDateIter)+(isDose?", dia da dose":"")+(canIncrease?", pode subir dose":"")+'">'+currentDateIter.getDate()+"</div>";
+        if(isApplied)classes+=" applied";
+        html+='<div class="'+classes+'" data-date="'+key+'" tabindex="0" role="gridcell" aria-label="'+formatDateBR(currentDateIter)+(isDose?", dia da dose":"")+(canIncrease?", pode subir dose":"")+(isApplied?", aplicada":"")+'">'+currentDateIter.getDate()+(isApplied?'<svg class="dose-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>':"")+"</div>";
         currentDateIter.setDate(currentDateIter.getDate()+1);
       }
       grid.innerHTML=html;
@@ -828,9 +843,19 @@
     }
 
     function onCalendarDayClick(dateKey){
-      const canIncrease=document.querySelector('.cal-day[data-date="'+dateKey+'"].can-increase');
+      const cell=document.querySelector('.cal-day[data-date="'+dateKey+'"]');
+      const isDose=cell?.classList.contains("dose");
+      const canIncrease=cell?.classList.contains("can-increase");
       const btn=document.getElementById("btnConfirmIncrease");
       const hint=document.getElementById("increaseHint");
+      
+      // Se clicar em dia de dose normal (teal) - marcar/desmarcar como aplicada
+      if(isDose && !canIncrease){
+        toggleDoseApplied(dateKey);
+        return;
+      }
+      
+      // Se clicar em dia verde - checklist para subir dose
       if(canIncrease){
         btn.style.display="flex";
         btn.dataset.date=dateKey;
@@ -841,8 +866,21 @@
         btn.style.display="none";
         btn.dataset.date="";
         if(hint){hint.style.display="none";hint.textContent="";}
-        // keep checklist visible but not tied to a date
       }
+    }
+
+    async function toggleDoseApplied(dateKey){
+      const doses=await dbGet("doses",dateKey);
+      if(doses){
+        // remover
+        await dbDelete("doses",dateKey);
+        showToast("Dose removida para "+formatDateBR(new Date(dateKey+"T00:00:00")));
+      }else{
+        // adicionar
+        await dbPut("doses",{id:dateKey,date:dateKey,appliedAt:Date.now()});
+        showToast("Dose marcada como aplicada em "+formatDateBR(new Date(dateKey+"T00:00:00")),"success");
+      }
+      renderCalendar();
     }
 
     function renderIncreaseChecklist(){
@@ -869,7 +907,7 @@
         renderCalendar();
         showToast("Dose aumentada para "+med.doses[state.doseSetup.currentDoseIndex]+"!");
       } else {
-        showToast("Voc? j? est? na dose m?xima deste medicamento.", "default");
+        showToast("Você já está na dose máxima deste medicamento.", "default");
       }
       btn.style.display="none";
       btn.dataset.date="";
@@ -936,58 +974,202 @@
       container.querySelectorAll(".symptom-chip").forEach(btn=>{btn.addEventListener("click",()=>{btn.classList.toggle("selected");btn.setAttribute("aria-checked",btn.classList.contains("selected"));});});
     }
 
-    function renderDiarioHistory(){
+    async function renderDiarioHistory(){
       const list=document.getElementById("diarioList");
       const container=document.getElementById("diarioHistory");
-      list.innerHTML='<div class="empty" style="padding:16px"><p class="empty-title">Salve sua primeira entrada acima</p><p>O histórico aparece aqui</p></div>';
+      const all=await dbGetAll("diario");
+      if(!all.length){list.innerHTML='<div class="empty" style="padding:16px"><p class="empty-title">Salve sua primeira entrada acima</p><p>O histórico aparece aqui</p></div>';container.style.display="block";return;}
+      const sorted=all.sort((a,b)=>b.data.localeCompare(a.data)).slice(0,14);
+      list.innerHTML=sorted.map(e=>'<div class="list-item"><div class="list-item-icon" style="background:var(--teal-bg);color:var(--teal)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></div><div class="list-item-content"><div class="list-item-title">'+formatDateBR(new Date(e.data+"T00:00:00"))+(e.peso?" • "+e.peso+"kg":"")+'</div><div class="list-item-sub">'+(e.appetite?e.appetite:"")+(e.sintomas&&e.sintomas.length?" • "+e.sintomas.map(s=>SINTOMAS.find(x=>x.id===s)?.emoji||s).join(" "):"")+(e.proteinaMeta?" • Proteína: "+e.proteinaMeta:"")+'</div></div><button class="btn btn-ghost btn-sm" onclick="editDiarioEntry(\''+e.id+'\')" aria-label="Editar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button></div>').join("");
       container.style.display="block";
+    }
+
+    async function editDiarioEntry(id){
+      const entry=await dbGet("diario",id);
+      if(!entry)return;
+      document.getElementById("diarioData").value=entry.data;
+      document.getElementById("diarioPeso").value=entry.peso||"";
+      document.getElementById("diarioAgua").value=entry.agua||"";
+      document.querySelectorAll("#appetiteChips .chip").forEach(c=>{c.classList.toggle("active",c.dataset.value===entry.appetite);c.setAttribute("aria-checked",c.dataset.value===entry.appetite);});
+      document.querySelectorAll("#bowelChips .chip").forEach(c=>{c.classList.toggle("active",c.dataset.value===entry.bowel);c.setAttribute("aria-checked",c.dataset.value===entry.bowel);});
+      document.querySelectorAll("#sleepChips .chip").forEach(c=>{c.classList.toggle("active",c.dataset.value===entry.sleep);c.setAttribute("aria-checked",c.dataset.value===entry.sleep);});
+      document.querySelectorAll("#symptomChips .symptom-chip").forEach(c=>{c.classList.toggle("selected",entry.sintomas?.includes(c.dataset.symptom));c.setAttribute("aria-checked",entry.sintomas?.includes(c.dataset.symptom));});
+      document.querySelectorAll("#proteinMetChips .chip").forEach(c=>{c.classList.toggle("active",c.dataset.value===entry.proteinaMeta);c.setAttribute("aria-checked",c.dataset.value===entry.proteinaMeta);});
+      document.getElementById("diarioNotas").value=entry.notas||"";
+      if(entry.alimentos&&entry.alimentos.length){showToast("Entrada carregada — alimentos já somados à proteína");}
+      document.getElementById("diarioData").scrollIntoView({behavior:"smooth",block:"start"});
     }
 
     async function saveDiario(){
       const data=document.getElementById("diarioData").value||formatDateKey(new Date());
       const peso=parseBRNumber(document.getElementById("diarioPeso").value)||null;
       const appetite=document.querySelector("#appetiteChips .chip.active")?.dataset.value||null;
+      const bowel=document.querySelector("#bowelChips .chip.active")?.dataset.value||null;
+      const sleep=document.querySelector("#sleepChips .chip.active")?.dataset.value||null;
+      const agua=parseInt(document.getElementById("diarioAgua").value)||null;
       const sintomas=Array.from(document.querySelectorAll("#symptomChips .symptom-chip.selected")).map(b=>b.dataset.symptom);
       const proteinaMeta=document.querySelector("#proteinMetChips .chip.active")?.dataset.value||null;
       const notas=document.getElementById("diarioNotas").value.trim();
       let proteinaTotal=0;
       const diarioExistente=await dbGet("diario",data);
       if(diarioExistente?.alimentos){proteinaTotal=diarioExistente.alimentos.reduce((sum,a)=>sum+a.proteina,0);}
-      const entry={id:data,data,peso,appetite,sintomas,proteinaMeta,proteina:proteinaTotal,notas,savedAt:Date.now()};
+      const entry={id:data,data,peso,appetite,bowel,sleep,agua,sintomas,proteinaMeta,proteina:proteinaTotal,notas,savedAt:Date.now()};
       await dbPut("diario",entry);
       state.diarioEditingDate=data;
       showToast("Diário salvo!");
       renderDiarioHistory();
       document.getElementById("diarioPeso").value="";
+      document.getElementById("diarioAgua").value="";
       document.querySelectorAll("#appetiteChips .chip").forEach(c=>c.classList.remove("active"));
+      document.querySelectorAll("#bowelChips .chip").forEach(c=>c.classList.remove("active"));
+      document.querySelectorAll("#sleepChips .chip").forEach(c=>c.classList.remove("active"));
       document.querySelectorAll("#symptomChips .symptom-chip").forEach(c=>c.classList.remove("selected"));
       document.querySelectorAll("#proteinMetChips .chip").forEach(c=>c.classList.remove("active"));
       document.getElementById("diarioNotas").value="";
     }
 
-    function renderReportPreview(){
+    async function renderReportPreview(){
       const period=parseInt(document.getElementById("reportPeriod").value);
       const sections=Array.from(document.querySelectorAll("#reportSections .chip.active")).map(c=>c.dataset.section);
       const preview=document.getElementById("reportPreview");
       const cutoff=Date.now()-period*24*60*60*1000;
-      const mockData=generateMockReportData(period);
+      const realData=await generateRealReportData(period, cutoff);
       let html='<div style="text-align:center;margin-bottom:24px"><h2 style="color:var(--teal)">GLP-1 Brasil — Relatório de Acompanhamento</h2><p style="color:var(--gray-600)">'+formatDateBR(new Date(Date.now()-period*24*60*60*1000))+" a "+formatDateBR(new Date())+"</p></div>";
-      if(sections.includes("resumo")){html+='<div class="report-section"><div class="report-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><polyline points="14 14 18 10 22 14"/></svg>Resumo Peso &amp; IMC</div><div class="report-grid"><div class="report-item"><div class="report-label">Peso inicial</div><div class="report-value">'+mockData.pesoInicial+'kg</div></div><div class="report-item"><div class="report-label">Peso atual</div><div class="report-value">'+mockData.pesoAtual+'kg</div></div><div class="report-item"><div class="report-label">Variação</div><div class="report-value" style="color:'+(mockData.variacao<0?"var(--green)":"var(--red)")+'">'+(mockData.variacao>0?"+":"")+formatNumberBR(mockData.variacao)+'kg</div></div><div class="report-item"><div class="report-label">% Perdido</div><div class="report-value">'+mockData.percentual+"%</div></div></div></div>";}
-      if(sections.includes("adesao")){html+='<div class="report-section"><div class="report-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg>Aderência às Doses</div><div class="report-grid"><div class="report-item"><div class="report-label">Doses previstas</div><div class="report-value">'+mockData.dosesPrevistas+'</div></div><div class="report-item"><div class="report-label">Doses aplicadas</div><div class="report-value">'+mockData.dosesAplicadas+'</div></div><div class="report-item"><div class="report-label">No prazo (±3 dias)</div><div class="report-value">'+mockData.noPrazo+'%</div></div><div class="report-item"><div class="report-label">Atrasadas</div><div class="report-value">'+mockData.atrasadas+"</div></div></div></div>";}
-      if(sections.includes("sintomas")){html+='<div class="report-section"><div class="report-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Sintomas Reportados</div><div class="list">';mockData.sintomas.forEach(s=>{html+='<div class="list-item"><div class="list-item-content"><div class="list-item-title">'+s.emoji+" "+s.label+'</div><div class="list-item-sub">'+s.count+" ocorrências • "+s.gravidade+'</div></div><span class="badge '+s.badge+'">'+s.freq+"%</span></div>";});html+="</div></div>";}
-      if(sections.includes("proteina")){html+='<div class="report-section"><div class="report-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>Proteína &amp; Nutrição</div><div class="report-grid"><div class="report-item"><div class="report-label">Meta diária</div><div class="report-value">'+mockData.proteinaMeta+'g</div></div><div class="report-item"><div class="report-label">Média consumida</div><div class="report-value">'+mockData.proteinaMedia+'g</div></div><div class="report-item"><div class="report-label">Dias na meta</div><div class="report-value">'+mockData.diasMeta+'%</div></div><div class="report-item"><div class="report-label">Treino resistido</div><div class="report-value">'+mockData.treino+'x/sem</div></div></div></div>';}
-      if(sections.includes("duvidas")){html+='<div class="report-section"><div class="report-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16h.01M12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg>Dúvidas para o Médico</div><div style="background:var(--gray-50);padding:16px;border-radius:10px;font-size:.9rem;line-height:1.8;color:var(--gray-700)">'+mockData.duvidas.map(d=>"• "+d).join("<br>")+"</div></div>";}
+      if(sections.includes("resumo")){html+='<div class="report-section"><div class="report-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><polyline points="14 14 18 10 22 14"/></svg>Resumo Peso &amp; IMC</div><div class="report-grid"><div class="report-item"><div class="report-label">Peso inicial</div><div class="report-value">'+realData.pesoInicial+'kg</div></div><div class="report-item"><div class="report-label">Peso atual</div><div class="report-value">'+realData.pesoAtual+'kg</div></div><div class="report-item"><div class="report-label">Variação</div><div class="report-value" style="color:'+(realData.variacao<0?"var(--green)":"var(--red)")+'">'+(realData.variacao>0?"+":"")+formatNumberBR(realData.variacao)+'kg</div></div><div class="report-item"><div class="report-label">% Perdido</div><div class="report-value">'+realData.percentual+"%</div></div></div><div style=\"margin-top:16px\"><canvas id=\"weightChart\" height=\"120\" style=\"width:100%;max-width:400px;margin:0 auto;display:block\"></canvas></div></div>";setTimeout(()=>drawWeightChart(realData),0);}
+      if(sections.includes("adesao")){html+='<div class="report-section"><div class="report-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg>Aderência às Doses</div><div class="report-grid"><div class="report-item"><div class="report-label">Doses previstas</div><div class="report-value">'+realData.dosesPrevistas+'</div></div><div class="report-item"><div class="report-label">Doses aplicadas</div><div class="report-value">'+realData.dosesAplicadas+'</div></div><div class="report-item"><div class="report-label">No prazo (±3 dias)</div><div class="report-value">'+realData.noPrazo+'%</div></div><div class="report-item"><div class="report-label">Atrasadas</div><div class="report-value">'+realData.atrasadas+"</div></div></div></div>";}
+      if(sections.includes("sintomas")){html+='<div class="report-section"><div class="report-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Sintomas Reportados</div><div class="list">';realData.sintomas.forEach(s=>{html+='<div class="list-item"><div class="list-item-content"><div class="list-item-title">'+s.emoji+" "+s.label+'</div><div class="list-item-sub">'+s.count+" ocorrências • "+s.gravidade+'</div></div><span class="badge '+s.badge+'">'+s.freq+"%</span></div>";});html+="</div></div>";}
+      if(sections.includes("proteina")){html+='<div class="report-section"><div class="report-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>Proteína &amp; Nutrição</div><div class="report-grid"><div class="report-item"><div class="report-label">Meta diária</div><div class="report-value">'+realData.proteinaMeta+'g</div></div><div class="report-item"><div class="report-label">Média consumida</div><div class="report-value">'+realData.proteinaMedia+'g</div></div><div class="report-item"><div class="report-label">Dias na meta</div><div class="report-value">'+realData.diasMeta+'%</div></div><div class="report-item"><div class="report-label">Treino resistido</div><div class="report-value">'+realData.treino+'x/sem</div></div></div></div>';}
+      if(sections.includes("duvidas")){html+='<div class="report-section"><div class="report-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16h.01M12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg>Dúvidas para o Médico</div><div style="background:var(--gray-50);padding:16px;border-radius:10px;font-size:.9rem;line-height:1.8;color:var(--gray-700)">'+realData.duvidas.map(d=>"• "+d).join("<br>")+"</div></div>";}
       html+='<div style="margin-top:24px;padding-top:16px;border-top:1px solid var(--gray-200);font-size:.75rem;color:var(--gray-500);text-align:center">Gerado pelo GLP-1 Brasil em '+formatDateBR(new Date())+" • Dados armazenados localmente no seu dispositivo • Não substitui prontuário médico</div>";
       preview.innerHTML=html;
       preview.style.display="block";
     }
 
-    function generateMockReportData(period){
-      return {pesoInicial:92.5,pesoAtual:84.2,variacao:-8.3,percentual:9,dosesPrevistas:12,dosesAplicadas:11,noPrazo:92,atrasadas:1,sintomas:[{emoji:"🤢",label:"Náusea",count:8,gravidade:"Leve a moderada",freq:67,badge:"badge-amber"},{emoji:"💩",label:"Diarreia",count:3,gravidade:"Leve",freq:25,badge:"badge-teal"},{emoji:"🤕",label:"Dor abdominal",count:2,gravidade:"Moderada",freq:17,badge:"badge-red"},{emoji:"😴",label:"Cansaço",count:5,gravidade:"Leve",freq:42,badge:"badge-blue"}],proteinaMeta:110,proteinaMedia:95,diasMeta:68,treino:2,duvidas:["Posso subir para 1mg agora? Náusea melhorou bastante.","Como lidar com constipação nos dias de dose?","Proteína: whey conta igual comida de verdade?","Vou viajar 2 semanas - como levar a caneta no avião?","Quando posso tentar parar o medicamento?"]};
+    async function generateRealReportData(period, cutoff){
+      const diarioAll=await dbGetAll("diario");
+      const doses=await dbGetAll("doses");
+      const injecoes=await dbGetAll("injecoes");
+      const config=await dbGet("config","main");
+      const stateLocal=config?.data||{};
+      const entradas=diarioAll.filter(d=>d.data && new Date(d.data+"T00:00:00").getTime()>=cutoff).sort((a,b)=>a.data.localeCompare(b.data));
+      const pesos=entradas.filter(e=>e.peso).map(e=>({data:e.data,peso:e.peso}));
+      const pesoInicial=pesos.length?pesos[0].peso:null;
+      const pesoAtual=pesos.length?pesos[pesos.length-1].peso:null;
+      let variacao=null; let percentual="0";
+      if(pesoInicial&&pesoAtual){variacao=pesoAtual-pesoInicial;percentual=((variacao/pesoInicial)*100).toFixed(0);}
+
+      // adesao: doses previstas com base no calendário de doseSetup
+      const med=MEDICAMENTOS[stateLocal.medico||"ozempic"];
+      const start=stateLocal.doseSetup?.start?parseDateInput(stateLocal.doseSetup.start):null;
+      let dosesPrevistas=0, dosesAplicadas=0, noPrazo=0, atrasadas=0;
+      if(start){
+        let d=new Date(start);
+        const end=new Date();
+        while(d<=end){
+          dosesPrevistas++;
+          d=addDays(d,med.frequencia);
+        }
+      }
+      // doses aplicadas = injecoes no período (proxy)
+      const injPeriod=injecoes.filter(i=>i.timestamp&&i.timestamp>=cutoff);
+      dosesAplicadas=injPeriod.length;
+      noPrazo=dosesPrevistas?Math.round((dosesAplicadas/dosesPrevistas)*100):0;
+      atrasadas=Math.max(0,dosesPrevistas-dosesAplicadas);
+
+      // sintomas reais
+      const sintomaCounts={};
+      entradas.forEach(e=>{if(e.sintomas&&Array.isArray(e.sintomas))e.sintomas.forEach(s=>{sintomaCounts[s]=(sintomaCounts[s]||0)+1;});});
+      const totalSint=Object.values(sintomaCounts).reduce((a,b)=>a+b,0)||1;
+      const sintLabel={"nausea":"Náusea","vomito":"Vômito","diarreia":"Diarreia","constipacao":"Prisão de ventre","refluxo":"Refluxo/azia","dor-abdominal":"Dor abdominal","cansaco":"Cansaço excessivo","tontura":"Tontura","dor-cabeca":"Dor de cabeça","outro":"Outro"};
+      const sintEmoji={"nausea":"🤢","vomito":"🤮","diarreia":"💩","constipacao":"🔆","refluxo":"🔥","dor-abdominal":"🤕","cansaco":"😴","tontura":"💨","dor-cabeca":"🤯","outro":"📝"};
+      const sintBadge={"nausea":"badge-amber","vomito":"badge-red","diarreia":"badge-teal","constipacao":"badge-amber","refluxo":"badge-amber","dor-abdominal":"badge-red","cansaco":"badge-blue","tontura":"badge-blue","dor-cabeca":"badge-blue","outro":"badge-gray"};
+      const sintomas=Object.entries(sintomaCounts).map(([id,count])=>({emoji:sintEmoji[id]||"📝",label:sintLabel[id]||id,count,gravidade:count>5?"Moderada":"Leve",freq:Math.round((count/totalSint)*100),badge:sintBadge[id]||"badge-gray"})).sort((a,b)=>b.count-a.count);
+
+      // proteína
+      const proteinMeta=stateLocal.proteinMeta?stateLocal.proteinMeta.meta:null;
+      const proteinDias=entradas.filter(e=>e.proteinaMeta==="sim").length;
+      const diasMeta=entradas.length?Math.round((proteinDias/entradas.length)*100):0;
+      const proteinaMedia=entradas.filter(e=>e.proteina).length?Math.round(entradas.filter(e=>e.proteina).reduce((a,b)=>a+(b.proteina||0),0)/entradas.filter(e=>e.proteina).length):0;
+
+      return {pesoInicial,pesoAtual,variacao,percentual,dosesPrevistas,dosesAplicadas,noPrazo,atrasadas,sintomas,proteinaMeta:proteinMeta||0,proteinaMedia,diasMeta,treino:2,duvidas:["Posso subir para 1mg agora? Náusea melhorou bastante.","Como lidar com constipação nos dias de dose?","Proteína: whey conta igual comida de verdade?","Vou viajar 2 semanas - como levar a caneta no avião?","Quando posso tentar parar o medicamento?"]};
+    }
+
+    function drawWeightChart(data){
+      const canvas=document.getElementById("weightChart");
+      if(!canvas) return;
+      const ctx=canvas.getContext("2d");
+      const dpr=window.devicePixelRatio||1;
+      canvas.width=canvas.offsetWidth*dpr;
+      canvas.height=120*dpr;
+      ctx.scale(dpr,dpr);
+      const w=canvas.width/dpr, h=120;
+      const padding={top:10,right:10,bottom:30,left:40};
+      const plotW=w-padding.left-padding.right;
+      const plotH=h-padding.top-padding.bottom;
+
+      // buscar dados reais do diário para o gráfico
+      dbGetAll("diario").then(diarioAll=>{
+        const pesos=diarioAll.filter(d=>d.peso).map(e=>({data:e.data,peso:e.peso})).sort((a,b)=>a.data.localeCompare(b.data));
+        if(pesos.length<2){ctx.font="12px system-ui";ctx.fillStyle="var(--gray-500)";ctx.textAlign="center";ctx.fillText("Registre pesos no diário para ver o gráfico",w/2,h/2);return;}
+
+        const minPeso=Math.min(...pesos.map(p=>p.peso))-1;
+        const maxPeso=Math.max(...pesos.map(p=>p.peso))+1;
+        const range=maxPeso-minPeso||1;
+
+        // eixos
+        ctx.strokeStyle="var(--gray-300)";
+        ctx.lineWidth=1;
+        ctx.beginPath();
+        ctx.moveTo(padding.left,padding.top);
+        ctx.lineTo(padding.left,h-padding.bottom);
+        ctx.lineTo(w-padding.right,h-padding.bottom);
+        ctx.stroke();
+
+        // linha de peso
+        ctx.strokeStyle="var(--teal)";
+        ctx.lineWidth=2;
+        ctx.beginPath();
+        pesos.forEach((p,i)=>{
+          const x=padding.left+(i/(pesos.length-1||1))*plotW;
+          const y=padding.top+plotH-((p.peso-minPeso)/range)*plotH;
+          if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+        });
+        ctx.stroke();
+
+        // pontos
+        ctx.fillStyle="var(--teal)";
+        pesos.forEach((p,i)=>{
+          const x=padding.left+(i/(pesos.length-1||1))*plotW;
+          const y=padding.top+plotH-((p.peso-minPeso)/range)*plotH;
+          ctx.beginPath();
+          ctx.arc(x,y,4,0,2*Math.PI);
+          ctx.fill();
+        });
+
+        // labels Y
+        ctx.fillStyle="var(--gray-500)";
+        ctx.font="10px system-ui";
+        ctx.textAlign="right";
+        [minPeso,maxPeso].forEach((val,idx)=>{
+          const y=padding.top+(idx===0?plotH:0);
+          ctx.fillText(val.toFixed(1)+"kg",padding.left-6,y+3);
+        });
+        // labels X (datas)
+        ctx.textAlign="center";
+        const step=Math.ceil(pesos.length/5)||1;
+        pesos.forEach((p,i)=>{
+          if(i%step===0||i===pesos.length-1){
+            const x=padding.left+(i/(pesos.length-1||1))*plotW;
+            ctx.fillText(formatDateBRShort(new Date(p.data+"T00:00:00")),x,h-padding.bottom+14);
+          }
+        });
+      });
     }
 
     async function generatePDF(){
-      renderReportPreview();
+      await renderReportPreview();
+      // wait a bit for chart to render
+      await new Promise(r=>setTimeout(r,300));
       const preview=document.getElementById("reportPreview");
       const originalDisplay=preview.style.display;
       preview.style.display="block";
@@ -1003,8 +1185,36 @@
     function renderPriceList(){
       const list=document.getElementById("priceList");
       const prices=state.savedPrices||[];
-      if(!prices.length){list.innerHTML='<div class="empty" style="padding:16px"><p class="empty-title">Nenhum preço salvo</p><p>Toque em "Adicionar preço que paguei" para começar</p></div>';return;}
-      list.innerHTML=prices.map(p=>{const med=MEDICAMENTOS[p.med];return '<div class="list-item"><div class="list-item-icon" style="background:'+med.cor+'20;color:'+med.cor+'">'+med.icone+'</div><div class="list-item-content"><div class="list-item-title">'+med.nome+" "+p.dose+'</div><div class="list-item-sub">'+p.farmacia+" • "+(p.convenio||"Particular")+" • "+formatDateBR(new Date(p.date))+'</div></div><div style="text-align:right"><div style="font-weight:700;color:var(--teal);font-size:1.1rem">'+formatCurrencyBR(p.value)+'</div><div style="font-size:.7rem;color:var(--gray-400)">'+(p.value<med.precoRef[p.dose]?"💡 Abaixo da ref.":"📌 Referência")+"</div></div></div>";}).join("");
+      
+      // Agrupar por medicamento+dose para calcular médias
+      const grouped={};
+      prices.forEach(p=>{
+        const key=p.med+"|"+p.dose;
+        if(!grouped[key]) grouped[key]={med:p.med,dose:p.dose,values:[],latest:null};
+        grouped[key].values.push(p.value);
+        if(!grouped[key].latest||p.date>grouped[key].latest.date) grouped[key].latest=p;
+      });
+      
+      if(!prices.length){
+        list.innerHTML='<div class="empty" style="padding:16px"><p class="empty-title">Nenhum preço salvo</p><p>Toque em "Adicionar preço que paguei" para começar</p></div>';
+        return;
+      }
+      
+      // Resumo de médias
+      let html='<div class="card subtle" style="margin-bottom:16px"><h4 style="font-weight:600;margin-bottom:12px">Suas médias</h4><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px">';
+      Object.values(grouped).forEach(g=>{
+        const med=MEDICAMENTOS[g.med];
+        const avg=Math.round(g.values.reduce((a,b)=>a+b,0)/g.values.length*100)/100;
+        const ref=med.precoRef[g.dose]||0;
+        const diff=ref?Math.round(((avg-ref)/ref)*100):0;
+        const diffClass=diff<0?"var(--green)":diff>0?"var(--red)":"var(--gray-600)";
+        html+='<div style="background:var(--white);border:1px solid var(--gray-200);border-radius:10px;padding:12px"><div style="font-size:.75rem;color:var(--gray-500)">'+med.nome+' '+g.dose+'</div><div style="font-weight:700;color:var(--teal);font-size:1.1rem">'+formatCurrencyBR(avg)+'</div><div style="font-size:.7rem;color:'+diffClass+'">'+(diff<0?"↓ ":"↑ ")+Math.abs(diff)+'% vs ref.</div></div>';
+      });
+      html+='</div></div>';
+      
+      // Lista detalhada
+      html+=prices.map(p=>{const med=MEDICAMENTOS[p.med];return '<div class="list-item"><div class="list-item-icon" style="background:'+med.cor+'20;color:'+med.cor+'">'+med.icone+'</div><div class="list-item-content"><div class="list-item-title">'+med.nome+" "+p.dose+'</div><div class="list-item-sub">'+p.farmacia+" • "+(p.convenio||"Particular")+" • "+formatDateBR(new Date(p.date))+'</div></div><div style="text-align:right"><div style="font-weight:700;color:var(--teal);font-size:1.1rem">'+formatCurrencyBR(p.value)+'</div><div style="font-size:.7rem;color:var(--gray-400)">'+(p.value<med.precoRef[p.dose]?"💡 Abaixo da ref.":"📌 Referência")+"</div></div></div>";}).join("");
+      list.innerHTML=html;
     }
 
     function openAddPriceModal(){
@@ -1090,6 +1300,24 @@
 
     async function exportBackup(){const allData={};for(const store of STORES){allData[store]=await dbGetAll(store);}allData.exportedAt=new Date().toISOString();allData.version="1.0.0";const blob=new Blob([JSON.stringify(allData,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="glp1-brasil-backup-"+formatDateKey(new Date())+".json";a.click();URL.revokeObjectURL(url);showToast("Backup exportado na pasta Downloads");}
 
+    async function importBackup(file){
+      try{
+        const text=await file.text();
+        const data=JSON.parse(text);
+        if(!data.config||!data.config[0]?.data){showToast("Arquivo de backup inválido","error");return;}
+        for(const store of STORES){
+          if(data[store]&&Array.isArray(data[store])){
+            const tx=db.transaction(store,"readwrite");
+            await new Promise(r=>{tx.objectStore(store).clear().onsuccess=r;});
+            for(const item of data[store]){await dbPut(store,item);}
+          }
+        }
+        await loadState();
+        renderAll();
+        showToast("Backup importado com sucesso!","success");
+      }catch(e){showToast("Erro ao importar: "+e.message,"error");}
+    }
+
     async function clearAllData(){if(!confirm("TEM CERTEZA? Isso apaga TUDO: doses, diário, injeções, preços, configurações. Irreversível."))return;if(!confirm("Última chance. Seus dados serão PERDIDOS PARA SEMPRE."))return;for(const store of STORES){const tx=db.transaction(store,"readwrite");await new Promise(r=>{tx.objectStore(store).clear().onsuccess=r;});}state={medico:"ozempic",doseSetup:{start:null,currentDoseIndex:0,dayOfWeek:1},calendarMonth:new Date()};await saveState();renderAll();showToast("Todos os dados apagados","warning");closeModal("modalSettings");}
 
     function updatePWAStatus(){const badge=document.getElementById("pwaStatus");const isStandalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone;if(isStandalone){badge.textContent="App Instalado";badge.className="badge badge-green";}else{badge.textContent="PWA Ativo";badge.className="badge badge-teal";}}
@@ -1102,7 +1330,34 @@
 
     function dismissInstall(){document.getElementById("installBanner").classList.add("hidden");localStorage.setItem("installDismissed",Date.now().toString());}
 
-    async function registerSW(){if("serviceWorker" in navigator){try{const reg=await navigator.serviceWorker.register("sw.js");console.log("[SW] Registered:",reg.scope);}catch(err){console.log("[SW] Registration failed:",err);}}}
+    async function registerSW(){
+      if("serviceWorker" in navigator){
+        try{
+          const reg=await navigator.serviceWorker.register("sw.js");
+          console.log("[SW] Registered:",reg.scope);
+          
+          // Listen for messages from SW (e.g., dose done from notification)
+          navigator.serviceWorker.addEventListener("message", event=>{
+            if(event.data?.type==="DOSE_DONE"){
+              const today=formatDateKey(new Date());
+              const doses=state.doseSetup?.start?true:false;
+              if(doses){
+                // Find today's dose date
+                dbGet("doses",today).then(existing=>{
+                  if(!existing){
+                    dbPut("doses",{id:today,date:today,appliedAt:Date.now()});
+                    renderCalendar();
+                    showToast("Dose marcada como aplicada via notificação!","success");
+                  }
+                });
+              }
+            }else if(event.data?.type==="OPEN_TAB"){
+              switchTab(event.data.tab);
+            }
+          });
+        }catch(err){console.log("[SW] Registration failed:",err);}
+      }
+    }
 
     function updateOnlineStatus(){isOnline=navigator.onLine;document.getElementById("offlineBadge").classList.toggle("hidden",isOnline);}
 
@@ -1208,6 +1463,8 @@
       document.getElementById("btnConfirmInjection").addEventListener("click",confirmInjection);
       document.getElementById("btnCancelInjection").addEventListener("click",()=>{document.getElementById("injectionConfirm").style.display="none";state.pendingInjection=null;});
       document.querySelectorAll("#appetiteChips .chip").forEach(chip=>{chip.addEventListener("click",()=>{document.querySelectorAll("#appetiteChips .chip").forEach(c=>{c.classList.remove("active");c.setAttribute("aria-checked","false");});chip.classList.add("active");chip.setAttribute("aria-checked","true");});});
+      document.querySelectorAll("#bowelChips .chip").forEach(chip=>{chip.addEventListener("click",()=>{document.querySelectorAll("#bowelChips .chip").forEach(c=>{c.classList.remove("active");c.setAttribute("aria-checked","false");});chip.classList.add("active");chip.setAttribute("aria-checked","true");});});
+      document.querySelectorAll("#sleepChips .chip").forEach(chip=>{chip.addEventListener("click",()=>{document.querySelectorAll("#sleepChips .chip").forEach(c=>{c.classList.remove("active");c.setAttribute("aria-checked","false");});chip.classList.add("active");chip.setAttribute("aria-checked","true");});});
       document.querySelectorAll("#proteinMetChips .chip").forEach(chip=>{chip.addEventListener("click",()=>{document.querySelectorAll("#proteinMetChips .chip").forEach(c=>{c.classList.remove("active");c.setAttribute("aria-checked","false");});chip.classList.add("active");chip.setAttribute("aria-checked","true");});});
       document.getElementById("btnSaveDiario").addEventListener("click",saveDiario);
       document.getElementById("diarioData").value=formatDateKey(new Date());
@@ -1226,6 +1483,8 @@
       document.getElementById("toggleDark").addEventListener("click",toggleDarkMode);
       document.getElementById("toggleNotif").addEventListener("click",async()=>{const enabled=await requestNotificationPermission();state.notificationsEnabled=enabled;document.getElementById("toggleNotif").classList.toggle("active",enabled);document.getElementById("toggleNotif").setAttribute("aria-checked",enabled);saveState();if(enabled)showToast("Notificações ativadas");else showToast("Permissão negada","warning");});
       document.getElementById("toggleBackup").addEventListener("click",()=>{state.autoBackup=!state.autoBackup;document.getElementById("toggleBackup").classList.toggle("active",state.autoBackup);document.getElementById("toggleBackup").setAttribute("aria-checked",state.autoBackup);saveState();if(state.autoBackup)exportBackup();});
+      document.getElementById("btnExportBackup").addEventListener("click",exportBackup);
+      document.getElementById("btnImportBackup").addEventListener("click",()=>{const input=document.createElement("input");input.type="file";input.accept=".json";input.onchange=e=>importBackup(e.target.files[0]);input.click();});
       document.getElementById("btnClearAll").addEventListener("click",clearAllData);
       document.getElementById("btnInstall").addEventListener("click",installApp);
       document.getElementById("btnDismissInstall").addEventListener("click",dismissInstall);
