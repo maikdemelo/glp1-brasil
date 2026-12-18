@@ -2,12 +2,12 @@
   "name": "GLP-1 Brasil",
   "short_name": "GLP-1 Brasil",
   "description": "Seu companheiro diário para tratamento com Ozempic, Wegovy e Mounjaro. Gratuito, offline, sem cadastro.",
-  "start_url": "/",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#f0fdfa",
   "theme_color": "#0d9488",
   "orientation": "portrait-primary",
-  "scope": "/",
+  "scope": "./",
   "lang": "pt-BR",
   "categories": [
     "health",
@@ -82,7 +82,7 @@
       "name": "SOS Enjoo",
       "short_name": "SOS",
       "description": "Alívio imediato para náusea",
-      "url": "/?tab=sos",
+      "url": "./?tab=sos",
       "icons": [
         {
           "src": "icons/icon-192.png",
@@ -94,7 +94,7 @@
       "name": "Calendário de Doses",
       "short_name": "Doses",
       "description": "Ver próxima aplicação",
-      "url": "/?tab=calendario",
+      "url": "./?tab=calendario",
       "icons": [
         {
           "src": "icons/icon-192.png",
@@ -106,7 +106,7 @@
       "name": "Diário Rápido",
       "short_name": "Diário",
       "description": "Registrar peso e sintomas",
-      "url": "/?tab=diario",
+      "url": "./?tab=diario",
       "icons": [
         {
           "src": "icons/icon-192.png",

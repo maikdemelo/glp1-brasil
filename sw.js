@@ -1,16 +1,16 @@
-const CACHE_NAME = 'glp1-brasil-v3';
+const CACHE_NAME = 'glp1-brasil-v4';
 const STATIC_ASSETS = [
-  '/',
-  '/index.html',
-  '/manifest.json',
-  '/icons/icon-72.png',
-  '/icons/icon-96.png',
-  '/icons/icon-128.png',
-  '/icons/icon-144.png',
-  '/icons/icon-152.png',
-  '/icons/icon-192.png',
-  '/icons/icon-384.png',
-  '/icons/icon-512.png'
+  './',
+  './index.html',
+  './manifest.json',
+  './icons/icon-72.png',
+  './icons/icon-96.png',
+  './icons/icon-128.png',
+  './icons/icon-144.png',
+  './icons/icon-152.png',
+  './icons/icon-192.png',
+  './icons/icon-384.png',
+  './icons/icon-512.png'
 ];
 
 // Install - cache static assets
@@ -76,7 +76,7 @@ async function networkFirst(request) {
     if (cached) return cached;
     // Offline fallback for HTML
     if (request.headers.get('accept')?.includes('text/html')) {
-      return caches.match('/index.html');
+      return caches.match('./index.html');
     }
     throw error;
   }
@@ -161,7 +161,7 @@ self.addEventListener('notificationclick', (event) => {
           clients[0].focus();
           clients[0].postMessage({ type: 'OPEN_TAB', tab: 'calendario' });
         } else {
-          self.clients.openWindow('/?tab=calendario');
+          self.clients.openWindow('./?tab=calendario');
         }
       })
     );
