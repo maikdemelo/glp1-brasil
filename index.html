@@ -1138,8 +1138,8 @@
     async function init() {
       await initDB();
       await loadState();
-      handleDeepLink(); // Read ?tab= from URL (for PWA shortcuts)
       renderAll();
+      handleDeepLink(); // Read ?tab= from URL (for PWA shortcuts) - AFTER renderAll
       setupEventListeners();
       registerSW();
       checkInstallPrompt();
@@ -1155,8 +1155,7 @@
         // Valid tabs: sos, proteina, calendario, injecao, diario, relatorio, preco, transicao
         const validTabs = ['sos','proteina','calendario','injecao','diario','relatorio','preco','transicao'];
         if (validTabs.includes(tab)) {
-          // Small delay to ensure DOM is ready after renderAll
-          setTimeout(() => switchTab(tab), 0);
+          switchTab(tab);
         }
       }
     }
