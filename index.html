@@ -1138,6 +1138,7 @@
     async function init() {
       await initDB();
       await loadState();
+      handleDeepLink(); // Read ?tab= from URL (for PWA shortcuts)
       renderAll();
       setupEventListeners();
       registerSW();
@@ -1145,6 +1146,19 @@
       updateOnlineStatus();
       window.addEventListener('online', updateOnlineStatus);
       window.addEventListener('offline', updateOnlineStatus);
+    }
+
+    function handleDeepLink() {
+      const params = new URLSearchParams(window.location.search);
+      const tab = params.get('tab');
+      if (tab) {
+        // Valid tabs: sos, proteina, calendario, injecao, diario, relatorio, preco, transicao
+        const validTabs = ['sos','proteina','calendario','injecao','diario','relatorio','preco','transicao'];
+        if (validTabs.includes(tab)) {
+          // Small delay to ensure DOM is ready after renderAll
+          setTimeout(() => switchTab(tab), 0);
+        }
+      }
     }
 
     // ===== INDEXEDDB =====
