@@ -158,12 +158,14 @@
     .med-check svg{width:16px;height:16px}
 
     .calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-    .cal-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:500;color:var(--gray-600);border-radius:8px;transition:var(--transition)}
-    .cal-day:active{background:var(--gray-100)}
-    .cal-day.today{background:var(--teal-bg);color:var(--teal-dark);font-weight:700}
+    .cal-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:.8rem;border-radius:8px;cursor:pointer;transition:var(--transition);position:relative;border:2px solid transparent;min-height:36px}
+    .cal-day:hover{background:var(--gray-100)}
+    .cal-day.empty{cursor:default}
+    .cal-day.today{outline:2px solid var(--teal);outline-offset:-2px;font-weight:700}
     .cal-day.dose{background:var(--teal);color:var(--white);font-weight:700}
-    .cal-day.dose.can-increase{background:var(--green);color:var(--white)}
+    .cal-day.dose.can-increase{background:var(--green);color:var(--white);box-shadow:0 0 0 2px rgba(22,163,74,.2)}
     .cal-day.past{color:var(--gray-400)}
+    .cal-day.dose.today,.cal-day.dose.can-increase.today{outline-color:var(--gray-900)}
     .cal-day-header{font-weight:600;color:var(--gray-500);font-size:.7rem;text-transform:uppercase;padding:4px 0}
 
     .body-map{display:flex;flex-direction:column;gap:12px;align-items:center}
@@ -383,13 +385,15 @@
             <button class="btn btn-primary btn-block" id="btnSaveDoseSetup">Salvar e ver calendário</button>
           </div>
           <div id="calendarView" style="display:none">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:8px;flex-wrap:wrap">
               <h3 id="calendarMonth" style="font-weight:600;font-size:1rem"></h3>
-              <div style="display:flex;gap:8px">
+              <div style="display:flex;gap:8px;align-items:center">
+                <button class="btn btn-ghost btn-sm" id="btnEditDoseSetup" type="button">Editar configuração</button>
                 <button class="btn btn-secondary btn-sm" id="calPrev" aria-label="Mês anterior"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button>
                 <button class="btn btn-secondary btn-sm" id="calNext" aria-label="Próximo mês"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></button>
               </div>
             </div>
+            <p id="doseConfigSummary" style="font-size:.8rem;color:var(--gray-500);margin-bottom:12px"></p>
             <div class="calendar-grid" id="calendarGrid" role="grid" aria-label="Calendário de doses"></div>
             <div class="card subtle" style="margin-top:16px">
               <h4 style="font-weight:600;margin-bottom:8px">Legenda</h4>
@@ -404,7 +408,8 @@
               <h3 class="card-title" style="margin-bottom:12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Checklist para aumentar dose</h3>
               <p style="font-size:.85rem;color:var(--gray-600);margin-bottom:12px">Marque todos para liberar o botão “Subir dose” no calendário:</p>
               <div class="list" id="increaseChecklist"></div>
-              <button class="btn btn-primary btn-block" id="btnConfirmIncrease" style="margin-top:12px;display:none">Confirmar aumento de dose</button>
+              <button class="btn btn-primary btn-block" id="btnConfirmIncrease" style="margin-top:12px;display:none" disabled>Confirmar aumento de dose</button>
+              <p id="increaseHint" style="margin-top:8px;font-size:.8rem;color:var(--gray-500);display:none"></p>
             </div>
           </div>
         </div>
@@ -655,7 +660,8 @@
     let deferredPrompt = null;
     let isOnline = navigator.onLine;
 
-    function formatDateKey(d){return d.toISOString().split("T")[0];}
+    function formatDateKey(d){const y=d.getFullYear();const m=String(d.getMonth()+1).padStart(2,'0');const day=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${day}`;}
+    function parseDateInput(s){if(!s)return null;const str=String(s).trim();let y,m,d; if(/^\d{4}-\d{2}-\d{2}$/.test(str)){[y,m,d]=str.split('-').map(Number);} else if(/^\d{2}\/\d{2}\/\d{4}$/.test(str)){const p=str.split('/').map(Number); d=p[0]; m=p[1]; y=p[2];} else {const dt=new Date(str); if(isNaN(dt.getTime())) return null; return new Date(dt.getFullYear(),dt.getMonth(),dt.getDate());} const dt=new Date(y,m-1,d); return isNaN(dt.getTime())?null:dt;}
     function formatDateBR(d){return d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric"});}
     function formatDateBRShort(d){return d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"});}
     function parseBRNumber(v){return parseFloat(String(v).replace(",","."));}
@@ -688,7 +694,7 @@
     function dbGetAll(store){return new Promise((resolve,reject)=>{const tx=db.transaction(store,"readonly");const req=tx.objectStore(store).getAll();req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
     function dbDelete(store,key){return new Promise((resolve,reject)=>{const tx=db.transaction(store,"readwrite");const req=tx.objectStore(store).delete(key);req.onsuccess=()=>resolve();req.onerror=()=>reject(req.error);});}
 
-    async function loadState(){const config=await dbGet("config","main");if(config){state={...state,...config.data};if(state.calendarMonth)state.calendarMonth=new Date(state.calendarMonth);}if(!Array.isArray(state.emergencyKit))state.emergencyKit=[];const today=formatDateKey(new Date());const diario=await dbGet("diario",today);if(diario)state.diarioEditingDate=today;}
+    async function loadState(){const config=await dbGet("config","main");if(config){state={...state,...config.data};if(state.calendarMonth){const cm=new Date(state.calendarMonth);state.calendarMonth=isNaN(cm.getTime())?new Date():new Date(cm.getFullYear(),cm.getMonth(),1);}else{state.calendarMonth=new Date();}}if(!Array.isArray(state.emergencyKit))state.emergencyKit=[];const today=formatDateKey(new Date());const diario=await dbGet("diario",today);if(diario)state.diarioEditingDate=today;}
 
     async function saveState(){await dbPut("config",{id:"main",data:state,updatedAt:Date.now()});}
 
@@ -723,13 +729,16 @@
       const calendarDiv=document.getElementById("calendarView");
       if(!state.doseSetup.start){
         setupDiv.style.display="block";calendarDiv.style.display="none";
-        document.getElementById("doseStart").max=formatDateKey(new Date());
-        document.getElementById("doseStart").value=formatDateKey(new Date());
+        const todayKey=formatDateKey(new Date());
+        document.getElementById("doseStart").max=todayKey;
+        if(!document.getElementById("doseStart").value) document.getElementById("doseStart").value=todayKey;
         const doseSelect=document.getElementById("doseCurrent");
         doseSelect.innerHTML=med.doses.map((d,i)=>'<option value="'+i+'" '+(i===state.doseSetup.currentDoseIndex?"selected":"")+">"+d+"</option>").join("");
         doseSelect.value=state.doseSetup.currentDoseIndex;
         document.getElementById("doseDay").value=state.doseSetup.dayOfWeek;
-      }else{setupDiv.style.display="none";calendarDiv.style.display="block";}
+      }else{setupDiv.style.display="none";calendarDiv.style.display="block";
+        const sum=document.getElementById("doseConfigSummary");
+        if(sum){const d=parseDateInput(state.doseSetup.start); const medName=med.nome; const doseName=med.doses[state.doseSetup.currentDoseIndex]||med.doses[0]; const dias=['Domingo','Segunda','Ter?a','Quarta','Quinta','Sexta','S?bado']; sum.textContent = medName+" ? "+doseName+" ? "+(dias[state.doseSetup.dayOfWeek]||'')+" ? in?cio "+(d?formatDateBR(d):state.doseSetup.start);} }
     }
 
     function saveDoseSetup(){
@@ -755,24 +764,40 @@
         return;
       }
       monthEl.textContent=month.toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
-      const startDate=new Date(state.doseSetup.start);
+      const startDate=parseDateInput(state.doseSetup.start);
+      if(!startDate){grid.innerHTML='<div class="empty" style="grid-column:1/-1"><p class="empty-title">Data inicial inv?lida. Reconfigure sua dose.</p></div>';monthEl.textContent="";return;}
       const firstDay=startOfMonth(month);
       const lastDay=endOfMonth(month);
       const startOffset=firstDay.getDay();
       const doseDates=new Set();
       const canIncreaseDates=new Set();
+      const targetDoseIndex = Math.min(Math.max(parseInt(state.doseSetup.currentDoseIndex)||0,0), med.doses.length-1);
+      const hasNextDose = targetDoseIndex < med.doses.length-1;
       let currentDate=new Date(startDate);
       let doseIndex=0;
       let weekAccum=0;
-      while(currentDate<=lastDay){
-        if(currentDate>=firstDay&&currentDate<=lastDay){
+      // Walk forward from start to end of visible month, tracking dose escalation.
+      // Only advance past a dose level if the user has already confirmed moving beyond it.
+      let guard=0;
+      while(currentDate<=lastDay && guard < 1000){
+        guard++;
+        if(currentDate>=startDate && currentDate>=firstDay && currentDate<=lastDay){
           const key=formatDateKey(currentDate);
           doseDates.add(key);
-          if(doseIndex===state.doseSetup.currentDoseIndex&&weekAccum>=med.esquema[doseIndex])canIncreaseDates.add(key);
+          const weeksNeeded = (med.esquema[targetDoseIndex]||med.esquema[med.esquema.length-1]||4);
+          if(hasNextDose && doseIndex===targetDoseIndex && weekAccum>=weeksNeeded) canIncreaseDates.add(key);
         }
-        currentDate=addDays(currentDate,med.frequencia);
-        weekAccum+=med.frequencia/7;
-        if(doseIndex<med.esquema.length-1&&weekAccum>=med.esquema[doseIndex]){doseIndex++;weekAccum=0;}
+        // advance schedule
+        const nextDate = addDays(currentDate, med.frequencia);
+        weekAccum += med.frequencia/7;
+        const weeksNeededForCurrent = (med.esquema[doseIndex]||4);
+        if(doseIndex < targetDoseIndex && weekAccum >= weeksNeededForCurrent){
+          // user already moved past this level: advance simulation
+          doseIndex++;
+          weekAccum=0;
+        }
+        // if at target dose, do NOT auto-advance; keep accumulating so can-increase remains visible
+        currentDate = nextDate;
       }
       let html="";
       ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"].forEach(d=>html+='<div class="cal-day-header">'+d+"</div>");
@@ -794,15 +819,30 @@
       }
       grid.innerHTML=html;
       grid.querySelectorAll('.cal-day[data-date]').forEach(cell=>{cell.addEventListener("click",()=>onCalendarDayClick(cell.dataset.date));cell.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();onCalendarDayClick(cell.dataset.date);}});});
+      renderIncreaseChecklist();
+      // hide confirm button until a can-increase day is selected
+      const btn=document.getElementById("btnConfirmIncrease");
+      if(btn){btn.style.display="none";btn.disabled=true;btn.dataset.date="";}
+      const hint=document.getElementById("increaseHint");
+      if(hint){hint.style.display="none";hint.textContent="";}
     }
 
     function onCalendarDayClick(dateKey){
       const canIncrease=document.querySelector('.cal-day[data-date="'+dateKey+'"].can-increase');
+      const btn=document.getElementById("btnConfirmIncrease");
+      const hint=document.getElementById("increaseHint");
       if(canIncrease){
-        document.getElementById("btnConfirmIncrease").style.display="flex";
-        document.getElementById("btnConfirmIncrease").dataset.date=dateKey;
+        btn.style.display="flex";
+        btn.dataset.date=dateKey;
+        btn.disabled=true;
+        if(hint){hint.style.display="block";hint.textContent="Marque os 4 itens do checklist para liberar o aumento.";}
         renderIncreaseChecklist();
-      }else{document.getElementById("btnConfirmIncrease").style.display="none";}
+      }else{
+        btn.style.display="none";
+        btn.dataset.date="";
+        if(hint){hint.style.display="none";hint.textContent="";}
+        // keep checklist visible but not tied to a date
+      }
     }
 
     function renderIncreaseChecklist(){
@@ -817,18 +857,24 @@
       document.getElementById("btnConfirmIncrease").disabled=!allChecked;
     };
 
-    function confirmIncrease(){
+    async function confirmIncrease(){
       const btn=document.getElementById("btnConfirmIncrease");
       const dateKey=btn.dataset.date;
       if(!dateKey)return;
       const med=MEDICAMENTOS[state.medico];
       if(state.doseSetup.currentDoseIndex<med.doses.length-1){
         state.doseSetup.currentDoseIndex++;
-        saveState();
+        await saveState();
+        renderDoseSetup();
         renderCalendar();
         showToast("Dose aumentada para "+med.doses[state.doseSetup.currentDoseIndex]+"!");
+      } else {
+        showToast("Voc? j? est? na dose m?xima deste medicamento.", "default");
       }
       btn.style.display="none";
+      btn.dataset.date="";
+      const hint=document.getElementById("increaseHint");
+      if(hint){hint.style.display="none";hint.textContent="";}
     }
 
     function changeCalendarMonth(delta){
@@ -1138,6 +1184,23 @@
       document.querySelectorAll("#emergencyKitChips .chip[data-kit]").forEach(chip=>{chip.addEventListener("click",()=>{toggleEmergencyKit(chip.dataset.kit);});});
       document.getElementById("btnCalcProteina").addEventListener("click",calculateProtein);
       document.getElementById("btnSaveDoseSetup").addEventListener("click",saveDoseSetup);
+      const editSetup=document.getElementById("btnEditDoseSetup"); if(editSetup){editSetup.addEventListener("click",()=>{
+        // Show setup form prefilled with current config (without wiping saved start until user saves)
+        const setupDiv=document.getElementById("doseSetup");
+        const calendarDiv=document.getElementById("calendarView");
+        setupDiv.style.display="block";
+        calendarDiv.style.display="none";
+        const med=MEDICAMENTOS[state.medico];
+        const todayKey=formatDateKey(new Date());
+        const doseStart=document.getElementById("doseStart");
+        doseStart.max=todayKey;
+        doseStart.value = state.doseSetup.start || todayKey;
+        const doseSelect=document.getElementById("doseCurrent");
+        doseSelect.innerHTML=med.doses.map((d,i)=>'<option value="'+i+'">'+d+'</option>').join("");
+        doseSelect.value=String(state.doseSetup.currentDoseIndex ?? 0);
+        document.getElementById("doseDay").value=String(state.doseSetup.dayOfWeek ?? 1);
+        setupDiv.scrollIntoView({behavior:'smooth',block:'start'});
+      });}
       document.getElementById("calPrev").addEventListener("click",()=>changeCalendarMonth(-1));
       document.getElementById("calNext").addEventListener("click",()=>changeCalendarMonth(1));
       document.getElementById("btnConfirmIncrease").addEventListener("click",confirmIncrease);

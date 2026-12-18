@@ -1,4 +1,4 @@
-const CACHE_NAME = 'glp1-brasil-v5';
+const CACHE_NAME = 'glp1-brasil-v6';
 const STATIC_ASSETS = [
   './',
   './index.html',
