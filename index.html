@@ -311,15 +311,16 @@
         </div>
         <div class="card">
           <h3 class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Kit Emergência (sempre tenha em casa)</h3>
+                    <p style="margin-top:8px;font-size:.8rem;color:var(--gray-500)">Toque no que voc? j? tem em casa (fica salvo). <span id="emergencyKitCount" style="font-weight:600;color:var(--teal)"></span></p>
           <div class="chips" style="margin-top:8px" id="emergencyKitChips">
-            <span class="chip badge-teal">Gengibre (raiz ou chá)</span>
-            <span class="chip badge-teal">Limão</span>
-            <span class="chip badge-teal">Água de coco</span>
-            <span class="chip badge-teal">Bolacha água e sal</span>
-            <span class="chip badge-teal">Banana prata</span>
-            <span class="chip badge-teal">Arroz branco</span>
-            <span class="chip badge-teal">Caldo de frango</span>
-            <span class="chip badge-teal">Hortelã</span>
+            <button type="button" class="chip" data-kit="gengibre" aria-pressed="false">Gengibre (raiz ou chá)</button>
+            <button type="button" class="chip" data-kit="limao" aria-pressed="false">Limão</button>
+            <button type="button" class="chip" data-kit="agua-coco" aria-pressed="false">Água de coco</button>
+            <button type="button" class="chip" data-kit="bolacha" aria-pressed="false">Bolacha água e sal</button>
+            <button type="button" class="chip" data-kit="banana" aria-pressed="false">Banana prata</button>
+            <button type="button" class="chip" data-kit="arroz" aria-pressed="false">Arroz branco</button>
+            <button type="button" class="chip" data-kit="caldo" aria-pressed="false">Caldo de frango</button>
+            <button type="button" class="chip" data-kit="hortela" aria-pressed="false">Hortelã</button>
           </div>
           <p style="margin-top:12px;font-size:.85rem;color:var(--gray-600)"><strong>Dica:</strong> Congele cubos de gengibre + limão + hortelã. Vai direto na água quente ou gelada.</p>
         </div>
@@ -617,8 +618,8 @@
     ];
 
     const PROGRAMAS_DESCONTO = [
-      {nome:"NovoDia (Novo Nordisk)",meds:["Ozempic","Wegovy"],desc:"Até 50% off nas farmácias credenciadas. Cadastro no site novodia.com.br com CPF e receita.",link:"https://novodia.com.br"},
-      {nome:"Lilly Melhor Para Você (Eli Lilly)",meds:["Mounjaro"],desc:"Desconto progressivo + frete grátis. Site lillymelhorparavoce.com.br ou 0800 701 5455.",link:"https://lillymelhorparavoce.com.br"},
+      {nome:"NovoDia (Novo Nordisk)",meds:["Ozempic","Wegovy"],desc:"Desconto do fabricante (Ozempic/Wegovy). Cadastro com CPF e receita. Confirme as farmácias credenciadas no site.",link:"https://www.programanovodia.com.br/"},
+      {nome:"Lilly Melhor Para Você (Eli Lilly)",meds:["Mounjaro"],desc:"Desconto progressivo + frete grátis. Cadastro com CPF e receita. 0800 701 5455.",link:"https://www.lillymelhorparavoce.com.br/"},
       {nome:"PBMs (Interplayers, Vidalink, etc)",meds:["Todos"],desc:"Convênios/empresas costumam ter PBM. Pergunte no RH ou no balcão da farmácia.",link:null},
       {nome:"Farmácia Popular / SUS",meds:["Ozempic (só DM2)"],desc:"Ozempic só para Diabetes Tipo 2 com protocolo. Wegovy/Mounjaro não estão no SUS.",link:null}
     ];
@@ -646,7 +647,7 @@
       "24": {fase1:"Desmame muito lento: 1 passo a cada 6-8 semanas. Dose mínima 16-24 semanas. Total: 1-1,5 ano.",fase2:"Reeducação alimentar profunda + terapia comportamental se comer emocional. Treino progressivo supervisionado.",fase3:"Vida toda: monitoramento metabólico anual. Medicamento como “rede de segurança” em dose mínima se necessário — decisão compartilhada."}
     };
 
-    let state = {medico:"ozempic",doseSetup:{start:null,currentDoseIndex:0,dayOfWeek:1},calendarMonth:new Date(),selectedInjectionSite:null,pendingInjection:null,diarioEditingDate:null,dehydrated:false};
+    let state = {medico:"ozempic",doseSetup:{start:null,currentDoseIndex:0,dayOfWeek:1},calendarMonth:new Date(),selectedInjectionSite:null,pendingInjection:null,diarioEditingDate:null,dehydrated:false,emergencyKit:[]};
     let db = null;
     const DB_NAME = "glp1brasil";
     const DB_VERSION = 1;
@@ -687,7 +688,7 @@
     function dbGetAll(store){return new Promise((resolve,reject)=>{const tx=db.transaction(store,"readonly");const req=tx.objectStore(store).getAll();req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
     function dbDelete(store,key){return new Promise((resolve,reject)=>{const tx=db.transaction(store,"readwrite");const req=tx.objectStore(store).delete(key);req.onsuccess=()=>resolve();req.onerror=()=>reject(req.error);});}
 
-    async function loadState(){const config=await dbGet("config","main");if(config){state={...state,...config.data};if(state.calendarMonth)state.calendarMonth=new Date(state.calendarMonth);}const today=formatDateKey(new Date());const diario=await dbGet("diario",today);if(diario)state.diarioEditingDate=today;}
+    async function loadState(){const config=await dbGet("config","main");if(config){state={...state,...config.data};if(state.calendarMonth)state.calendarMonth=new Date(state.calendarMonth);}if(!Array.isArray(state.emergencyKit))state.emergencyKit=[];const today=formatDateKey(new Date());const diario=await dbGet("diario",today);if(diario)state.diarioEditingDate=today;}
 
     async function saveState(){await dbPut("config",{id:"main",data:state,updatedAt:Date.now()});}
 
@@ -698,6 +699,8 @@
       renderInjectionMap();
       renderInjectionHistory();
       renderSymptomChips();
+      renderNauseaAdvice();
+      renderEmergencyKit();
       renderFoodGrid();
       renderPriceList();
       renderProgramsList();
@@ -1057,7 +1060,32 @@
 
     function updateOnlineStatus(){isOnline=navigator.onLine;document.getElementById("offlineBadge").classList.toggle("hidden",isOnline);}
 
-    function renderNauseaAdvice(){const activeChip=document.querySelector("#nauseaLevelChips .chip.active");const level=activeChip?.dataset.level||"leve";const data=SOS_ENJOO[level];const container=document.getElementById("nauseaAdvice");let html='<div class="card" style="border-color:'+(data.cor||"var(--teal)")+'"><h3 style="font-weight:600;margin-bottom:12px;color:'+(data.cor||"var(--teal)")+'">'+data.titulo+"</h3><ul style=\"padding-left:20px;font-size:.85rem;color:var(--gray-600);line-height:1.8;margin-bottom:12px\">";data.acoes.forEach(a=>html+="<li>"+a+"</li>");html+="</ul>";if(data.receitas.length){html+='<h4 style="font-weight:600;margin-bottom:8px;font-size:.9rem">Receitas práticas</h4><div class="list">';data.receitas.forEach(r=>{html+='<div class="list-item"><div class="list-item-content"><div class="list-item-title">'+r.nome+"</div><div class=\"list-item-sub\">"+r.ingredientes+"</div></div></div><div style=\"padding:0 52px 8px;font-size:.8rem;color:var(--gray-500)\">"+r.preparo+"</div>";});html+="</div>";}html+="</div>";container.innerHTML=html;}
+    function renderNauseaAdvice(){const activeChip=document.querySelector("#nauseaLevelChips .chip.active");const level=activeChip?.dataset.level||"leve";const data=SOS_ENJOO[level];const container=document.getElementById("nauseaAdvice");if(!container||!data) return;let html='<div class="card"><h3 style="font-weight:700;margin-bottom:12px;color:var(--teal-dark)">'+data.titulo+"</h3><ul style=\"padding-left:20px;font-size:.9rem;color:var(--gray-700);line-height:1.8;margin-bottom:12px\">";data.acoes.forEach(a=>html+="<li>"+a+"</li>");html+="</ul>";if(data.receitas&&data.receitas.length){html+='<h4 style="font-weight:600;margin-bottom:8px;font-size:.9rem">Receitas pr\u00e1ticas</h4><div class="list">';data.receitas.forEach(r=>{html+='<div class="list-item" style="align-items:flex-start"><div class="list-item-content" style="white-space:normal"><div class="list-item-title" style="white-space:normal">'+r.nome+"</div><div class=\"list-item-sub\" style=\"white-space:normal\">"+r.ingredientes+"</div><div style=\"margin-top:6px;font-size:.8rem;color:var(--gray-600);white-space:normal\">"+r.preparo+"</div></div></div>";});html+="</div>";}html+="</div>";container.innerHTML=html;}
+
+    function renderEmergencyKit(){
+      const container=document.getElementById("emergencyKitChips");
+      if(!container) return;
+      const saved=Array.isArray(state.emergencyKit)?state.emergencyKit:[];
+      container.querySelectorAll(".chip[data-kit]").forEach(btn=>{
+        const on=saved.includes(btn.dataset.kit);
+        btn.classList.toggle("active", on);
+        btn.classList.toggle("badge-teal", on);
+        btn.setAttribute("aria-pressed", on?"true":"false");
+      });
+      const count=document.getElementById("emergencyKitCount");
+      if(count){
+        const total=container.querySelectorAll(".chip[data-kit]").length;
+        count.textContent = saved.length ? ("("+saved.length+"/"+total+" em casa)") : "";
+      }
+    }
+
+    async function toggleEmergencyKit(item){
+      const saved=new Set(Array.isArray(state.emergencyKit)?state.emergencyKit:[]);
+      if(saved.has(item)) saved.delete(item); else saved.add(item);
+      state.emergencyKit=Array.from(saved);
+      await saveState();
+      renderEmergencyKit();
+    }
 
     function renderFoodGrid(meta){
       const grid=document.getElementById("foodGrid");
@@ -1107,6 +1135,7 @@
     function setupEventListeners(){
       document.querySelectorAll(".tab").forEach(tab=>{tab.addEventListener("click",()=>switchTab(tab.dataset.panel));});
       document.querySelectorAll("#nauseaLevelChips .chip").forEach(chip=>{chip.addEventListener("click",()=>{document.querySelectorAll("#nauseaLevelChips .chip").forEach(c=>{c.classList.remove("active");c.setAttribute("aria-checked","false");});chip.classList.add("active");chip.setAttribute("aria-checked","true");renderNauseaAdvice();});});
+      document.querySelectorAll("#emergencyKitChips .chip[data-kit]").forEach(chip=>{chip.addEventListener("click",()=>{toggleEmergencyKit(chip.dataset.kit);});});
       document.getElementById("btnCalcProteina").addEventListener("click",calculateProtein);
       document.getElementById("btnSaveDoseSetup").addEventListener("click",saveDoseSetup);
       document.getElementById("calPrev").addEventListener("click",()=>changeCalendarMonth(-1));
