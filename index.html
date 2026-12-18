@@ -680,7 +680,7 @@
       document.getElementById("mainContent").scrollTop=0;
     }
 
-    function initDB(){return new Promise((resolve,reject)=>{const request=indexedDB.open(DB_NAME,DB_VERSION);request.onerror=()=>reject(request.error);request.onsuccess=()=>{db=request.result;resolve();};request.onupgradeneeded=(e)=>{const database=e.target.result;STORES.forEach(store=>{if(!database.objectStoreNames.contains(store)){database.createObjectStore(store,{keyPath:"id"});}});});}
+    function initDB(){return new Promise((resolve,reject)=>{const request=indexedDB.open(DB_NAME,DB_VERSION);request.onerror=()=>reject(request.error);request.onsuccess=()=>{db=request.result;resolve();};request.onupgradeneeded=(e)=>{const database=e.target.result;STORES.forEach(store=>{if(!database.objectStoreNames.contains(store)){database.createObjectStore(store,{keyPath:"id"});}});};});}
 
     function dbGet(store,key){return new Promise((resolve,reject)=>{const tx=db.transaction(store,"readonly");const req=tx.objectStore(store).get(key);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
     function dbPut(store,value){return new Promise((resolve,reject)=>{const tx=db.transaction(store,"readwrite");const req=tx.objectStore(store).put(value);req.onsuccess=()=>resolve();req.onerror=()=>reject(req.error);});}
@@ -708,7 +708,7 @@
 
     function renderMedSelector(){
       const list=document.getElementById("medList");
-      list.innerHTML=Object.entries(MEDICAMENTOS).map(([key,med])=>'<div class="med-card" data-med="'+key+'" role="radio" aria-checked="'+(key===state.medico)+'" tabindex="0"><div class="med-icon" style="background:'+med.cor+'20;color:'+med.cor+'">'+med.icone+'</div><div class="med-info"><div class="med-name">'+med.nome+" ("+med.principio+")</div><div class=\"med-detail\">"+med.indicacao+" \u2022 Dose semanal</div></div><div class=\"med-check\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"><polyline points=\"20 6 9 17 4 12\"/></svg></div></div>').join("");
+      list.innerHTML=Object.entries(MEDICAMENTOS).map(([key,med])=>'<div class="med-card" data-med="'+key+'" role="radio" aria-checked="'+(key===state.medico)+'" tabindex="0"><div class="med-icon" style="background:'+med.cor+'20;color:'+med.cor+'">'+med.icone+'</div><div class="med-info"><div class="med-name">'+med.nome+' ('+med.principio+')</div><div class="med-detail">'+med.indicacao+' \u2022 Dose semanal</div></div><div class="med-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div></div>').join('');
       list.querySelectorAll(".med-card").forEach(card=>{card.addEventListener("click",()=>selectMedicamento(card.dataset.med));card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selectMedicamento(card.dataset.med);}});});
     }
 
@@ -1138,7 +1138,7 @@
       document.getElementById("btnInstall").addEventListener("click",installApp);
       document.getElementById("btnDismissInstall").addEventListener("click",dismissInstall);
       document.querySelectorAll(".modal-overlay").forEach(overlay=>{overlay.addEventListener("click",e=>{if(e.target===overlay)closeModal(overlay.id);});});
-      document.addEventListener("keydown",e=>{if(e.key==="Escape"){document.querySelectorAll(".modal-overlay.open").forEach(m=>closeModal(m.id));});});
+      document.addEventListener("keydown",e=>{if(e.key==="Escape"){document.querySelectorAll(".modal-overlay.open").forEach(m=>closeModal(m.id));}});
       if(localStorage.getItem("darkMode")==="true")document.documentElement.classList.add("dark");
       if(window.matchMedia("(prefers-color-scheme: dark)").matches&&localStorage.getItem("darkMode")===null)document.documentElement.classList.add("dark");
       renderNauseaAdvice();
